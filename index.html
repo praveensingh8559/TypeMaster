@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TypeMaster — 50-Day Zero-to-Master Typing & Coding Trainer. Build typing speed, improve accuracy, master coding syntax, and earn certification." />
+  <title>TypeMaster — 50-Day Zero-to-Master Typing & Coding Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- =========================================================
+       LANDING / AUTHENTICATION SCREEN (Three.js mounted here only)
+       ========================================================= -->
+  <section id="auth-screen" class="auth-screen" aria-label="Welcome and Authentication">
+    <div id="login-3d-container" class="login-3d-container" aria-hidden="true"></div>
+
+    <div class="auth-wrapper">
+      <div class="auth-hero">
+        <div class="brand-pill">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>50-DAY ZERO-TO-MASTER</span>
+        </div>
+        <h1 class="auth-title">TYPEMASTER</h1>
+        <p class="auth-subtitle">50-Day Zero-to-Master Typing &amp; Coding Trainer</p>
+        <ul class="auth-highlights">
+          <li>Build typing speed.</li>
+          <li>Improve accuracy.</li>
+          <li>Master coding syntax.</li>
+          <li>Become TypeMaster Certified.</li>
+        </ul>
+      </div>
+
+      <div class="auth-card glass-card" role="region" aria-label="Authentication">
+        <div id="guest-migration-banner" class="migration-banner hidden" role="status">
+          <strong>Save Your Guest Progress:</strong> Create an account below to keep all your completed levels, stats, and exam results.
+          <button type="button" id="cancel-migration-btn" class="link-btn">Back to Dashboard</button>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" id="tab-login" class="auth-tab active" role="tab" aria-selected="true" aria-controls="login-form">Login</button>
+          <button type="button" id="tab-signup" class="auth-tab" role="tab" aria-selected="false" aria-controls="signup-form">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" novalidate>
+          <div class="form-group">
+            <label for="login-username">Email / Username</label>
+            <input type="text" id="login-username" name="username" autocomplete="username" placeholder="alex@example.com or alex_dev" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="Enter your password" required />
+          </div>
+          <p id="login-error" class="form-error hidden" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-full">Login</button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form" class="auth-form hidden" novalidate>
+          <div class="form-group">
+            <label for="signup-name">Full Name</label>
+            <input type="text" id="signup-name" name="name" autocomplete="name" placeholder="Alex Mercer" required />
+          </div>
+          <div class="form-group">
+            <label for="signup-username">Email / Username</label>
+            <input type="text" id="signup-username" name="username" autocomplete="username" placeholder="alex@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="signup-password">Password</label>
+            <input type="password" id="signup-password" name="password" autocomplete="new-password" placeholder="At least 6 characters" required />
+          </div>
+          <div class="form-group">
+            <label for="signup-confirm">Confirm Password</label>
+            <input type="password" id="signup-confirm" name="confirmPassword" autocomplete="new-password" placeholder="Re-enter password" required />
+          </div>
+          <p id="signup-error" class="form-error hidden" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+
+        <div class="auth-divider"><span>or</span></div>
+
+        <button type="button" id="guest-btn" class="btn btn-secondary btn-full">
+          Continue as Guest
+        </button>
+        <p class="auth-footnote">Guest progress is stored temporarily for this session until you create an account.</p>
+        <div class="auth-admin-row">
+          <button type="button" id="open-admin-modal-btn" class="link-btn">Admin Dashboard</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN APPLICATION SHELL (Clean distraction-free background)
+       ========================================================= -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Top Navbar -->
+    <header class="navbar" role="banner">
+      <div class="navbar-inner">
+        <div class="navbar-left">
+          <button type="button" id="brand-home-btn" class="brand-logo" aria-label="TypeMaster Home">
+            <span class="logo-mark" aria-hidden="true">TM</span>
+            <span class="logo-text">TypeMaster</span>
+          </button>
+
+          <nav id="main-nav" class="nav-links" aria-label="Primary Navigation">
+            <button type="button" class="nav-link active" data-view="path">50-Day Path</button>
+            <button type="button" class="nav-link" data-view="practice">Practice Arena</button>
+            <button type="button" class="nav-link" data-view="exam">Certificate</button>
+          </nav>
+        </div>
+
+        <div class="navbar-right">
+          <div class="nav-progress" title="Overall 50-Day Mastery Progress">
+            <span id="nav-progress-label" class="nav-progress-label">Progress: 0%</span>
+            <div class="progress-track progress-track-sm" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="nav-progress-track">
+              <div id="nav-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <button type="button" id="theme-toggle-btn" class="icon-btn" aria-label="Toggle dark or light theme" title="Toggle Dark/Light Mode">
+            <span id="theme-icon" aria-hidden="true">☀️</span>
+          </button>
+
+          <button type="button" id="profile-badge-btn" class="profile-badge" aria-label="Open Profile and Statistics">
+            <span id="profile-avatar" class="profile-avatar" aria-hidden="true">U</span>
+            <span id="profile-badge-name" class="profile-badge-name">User</span>
+          </button>
+
+          <button type="button" id="save-progress-btn" class="btn btn-accent btn-sm hidden">Save Progress</button>
+          <button type="button" id="logout-btn" class="btn btn-ghost btn-sm">Logout</button>
+
+          <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+            <span aria-hidden="true">☰</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-drawer" class="mobile-drawer hidden" aria-label="Mobile Navigation">
+        <div class="mobile-nav-progress">
+          <span id="mobile-progress-label">Progress: 0%</span>
+          <div class="progress-track progress-track-sm">
+            <div id="mobile-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <button type="button" class="mobile-nav-link active" data-view="path">50-Day Path</button>
+        <button type="button" class="mobile-nav-link" data-view="practice">Practice Arena</button>
+        <button type="button" class="mobile-nav-link" data-view="exam">Certificate</button>
+        <button type="button" class="mobile-nav-link" data-view="profile">Profile &amp; Stats</button>
+        <div class="mobile-drawer-actions">
+          <button type="button" id="mobile-save-progress-btn" class="btn btn-accent btn-full hidden">Save Progress</button>
+          <button type="button" id="mobile-logout-btn" class="btn btn-ghost btn-full">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <!-- =====================================================
+           VIEW 1: DASHBOARD & 50-DAY MASTERY PATH
+           ===================================================== -->
+      <section id="view-path" class="app-view" aria-labelledby="welcome-heading">
+        <div class="dashboard-hero">
+          <div class="dashboard-welcome">
+            <h2 id="welcome-heading">Welcome back, <span id="dashboard-user-name">Typist</span> 👋</h2>
+            <p class="subtitle">Your TypeMaster Journey — Progress sequentially from Day 1 to Day 50 with 85%+ accuracy to unlock each next day.</p>
+          </div>
+          <div class="journey-actions">
+            <button type="button" id="quick-resume-btn" class="btn btn-primary">Continue Next Level</button>
+            <button type="button" class="btn btn-secondary" data-jump="practice">Practice Arena</button>
+            <button type="button" class="btn btn-secondary" data-jump="exam">Certificate</button>
+          </div>
+        </div>
+
+        <!-- Quick Stats Strip -->
+        <div class="quick-stats-grid" aria-label="Quick Statistics">
+          <div class="stat-card">
+            <span class="stat-label">Overall Progress</span>
+            <strong id="dash-overall-progress" class="stat-value">0%</strong>
+            <div class="progress-track" style="margin-top: 8px;">
+              <div id="dash-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Levels Completed</span>
+            <strong id="dash-levels-completed" class="stat-value">0 / 50</strong>
+            <span class="stat-hint">48 required for Certificate</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Best WPM</span>
+            <strong id="dash-best-wpm" class="stat-value">0</strong>
+            <span class="stat-hint">Net words per minute</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Accuracy</span>
+            <strong id="dash-avg-accuracy" class="stat-value">0%</strong>
+            <span class="stat-hint">Average across sessions</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Current Streak</span>
+            <strong id="dash-streak" class="stat-value">0 Days</strong>
+            <span class="stat-hint">Daily activity streak</span>
+          </div>
+        </div>
+
+        <!-- 50-Day Mastery Path Stages -->
+        <div class="section-header">
+          <div>
+            <h3>50-Day Mastery Path</h3>
+            <p class="muted">Slide horizontally across the 5 stages. Complete each day with 85%+ accuracy to unlock the next.</p>
+          </div>
+          <div class="legend" aria-label="Level state legend">
+            <span class="legend-item"><i class="dot dot-neutral"></i> Ready</span>
+            <span class="legend-item"><i class="dot dot-progress"></i> In Progress</span>
+            <span class="legend-item"><i class="dot dot-completed"></i> Completed</span>
+            <span class="legend-item"><i class="dot dot-locked"></i> Locked</span>
+          </div>
+        </div>
+
+        <div class="stages-carousel-controls" aria-label="Stage Carousel Navigation">
+          <button type="button" id="stage-prev-btn" class="stage-nav-btn" aria-label="Previous Stage">&lt;</button>
+          <div id="stage-indicators" class="stage-indicators" role="tablist" aria-label="Stages"></div>
+          <button type="button" id="stage-next-btn" class="stage-nav-btn" aria-label="Next Stage">&gt;</button>
+        </div>
+
+        <div id="stages-container" class="stages-container" aria-label="50-Day Mastery Stages Slider"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 2: LEVEL TYPING ARENA (No countdown timer)
+           ===================================================== -->
+      <section id="view-arena" class="app-view hidden" aria-labelledby="arena-title">
+        <div class="arena-topbar">
+          <button type="button" id="arena-back-btn" class="btn btn-ghost btn-sm">&larr; Back to 50-Day Path</button>
+          <div class="arena-heading-group">
+            <span id="arena-stage-badge" class="stage-pill">Stage 1</span>
+            <h2 id="arena-title">Day 1 — Home Row Basics</h2>
+          </div>
+          <div class="arena-top-actions">
+            <button type="button" id="arena-restart-btn" class="btn btn-secondary btn-sm">Reset Level</button>
+            <button type="button" id="arena-toggle-kbd-btn" class="btn btn-ghost btn-sm" aria-pressed="true">Hide Keyboard</button>
+          </div>
+        </div>
+
+        <div class="live-metrics" aria-label="Live typing statistics">
+          <div class="metric-pill">
+            <span class="metric-label">WPM</span>
+            <strong id="arena-wpm" class="metric-val">0</strong>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Accuracy</span>
+            <strong id="arena-accuracy" class="metric-val">100%</strong>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Progress</span>
+            <strong id="arena-progress" class="metric-val">0%</strong>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Characters</span>
+            <strong id="arena-chars" class="metric-val">0 / 0</strong>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Errors</span>
+            <strong id="arena-errors" class="metric-val error-val">0</strong>
+          </div>
+        </div>
+
+        <p id="arena-instruction" class="arena-instruction"></p>
+
+        <!-- Typing Box -->
+        <div id="arena-typing-box" class="typing-box" tabindex="0" role="application" aria-label="Typing Input Area. Start typing to begin.">
+          <div id="arena-focus-overlay" class="focus-overlay hidden">Click here or press any key to resume typing</div>
+          <div id="arena-text-display" class="typing-text" aria-live="off"></div>
+          <textarea id="arena-hidden-input" class="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typing input"></textarea>
+        </div>
+
+        <!-- Virtual Keyboard -->
+        <div id="arena-keyboard-wrap" class="keyboard-wrap" aria-label="On-screen virtual keyboard"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 3: PRACTICE ARENA (Countdown Timer)
+           ===================================================== -->
+      <section id="view-practice" class="app-view hidden" aria-labelledby="practice-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="practice-heading">Practice Arena</h2>
+            <p class="muted">Free-play drills across 5 difficulty tiers with timed countdown sessions.</p>
+          </div>
+        </div>
+
+        <div class="practice-controls card">
+          <div class="control-group">
+            <label for="practice-difficulty">Difficulty</label>
+            <select id="practice-difficulty">
+              <option value="very-easy">Very Easy</option>
+              <option value="easy">Easy</option>
+              <option value="moderate" selected>Moderate</option>
+              <option value="hard">Hard</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="practice-time">Time Limit</label>
+            <select id="practice-time">
+              <option value="30">30 Seconds</option>
+              <option value="60" selected>1 Minute</option>
+              <option value="120">2 Minutes</option>
+              <option value="300">5 Minutes</option>
+              <option value="600">10 Minutes</option>
+            </select>
+          </div>
+
+          <div class="control-actions">
+            <button type="button" id="practice-new-btn" class="btn btn-primary">New Prompt / Restart</button>
+          </div>
+        </div>
+
+        <div class="live-metrics" aria-label="Live practice metrics">
+          <div class="metric-pill metric-timer">
+            <span class="metric-label">Time</span>
+            <strong id="practice-timer" class="metric-val">01:00</strong>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">WPM</span>
+            <strong id="practice-wpm" class="metric-val">0</strong>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Accuracy</span>
+            <strong id="practice-accuracy" class="metric-val">100%</strong>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Errors</span>
+            <strong id="practice-errors" class="metric-val error-val">0</strong>
+          </div>
+        </div>
+
+        <div id="practice-typing-box" class="typing-box" tabindex="0" role="application" aria-label="Practice Typing Area">
+          <div id="practice-focus-overlay" class="focus-overlay hidden">Click here to focus and start typing</div>
+          <div id="practice-text-display" class="typing-text"></div>
+          <textarea id="practice-hidden-input" class="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Practice typing input"></textarea>
+        </div>
+
+        <div id="practice-keyboard-wrap" class="keyboard-wrap" aria-label="Practice virtual keyboard"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 4: CERTIFICATE & CERTIFICATION EXAM
+           ===================================================== -->
+      <section id="view-exam" class="app-view hidden" aria-labelledby="exam-heading">
+        <!-- Locked State -->
+        <div id="exam-locked-panel" class="card exam-status-card hidden">
+          <div class="exam-icon" aria-hidden="true">🔒</div>
+          <h2 id="exam-heading">Certificate Locked</h2>
+          <p class="exam-lead">Complete <strong>48 / 50</strong> levels (95%+ Mastery Path) to unlock your TypeMaster Certificate assessment.</p>
+          <div class="exam-lock-progress">
+            <div class="exam-lock-counts">
+              <span>Current Progress:</span>
+              <strong id="exam-lock-count">0 / 50</strong>
+            </div>
+            <div class="progress-track">
+              <div id="exam-lock-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" data-jump="path">Go to 50-Day Mastery Path</button>
+        </div>
+
+        <!-- Unlocked Briefing State -->
+        <div id="exam-intro-panel" class="card exam-status-card hidden">
+          <div class="exam-icon" aria-hidden="true">🎓</div>
+          <h2>🎓 Certificate Unlocked</h2>
+          <p class="exam-lead">Pass the 10-minute certification test across English prose, numbers, punctuation, programming terminology, and code syntax to earn your official certificate.</p>
+          <div class="exam-rules-grid">
+            <div class="rule-box">
+              <span class="rule-label">Duration</span>
+              <strong>10 Minutes</strong>
+            </div>
+            <div class="rule-box">
+              <span class="rule-label">Pause Policy</span>
+              <strong>No Pausing</strong>
+            </div>
+            <div class="rule-box">
+              <span class="rule-label">Passing WPM</span>
+              <strong>25+ Net WPM</strong>
+            </div>
+            <div class="rule-box">
+              <span class="rule-label">Passing Accuracy</span>
+              <strong>85%+ Accuracy</strong>
+            </div>
+          </div>
+          <div class="exam-intro-actions">
+            <button type="button" id="start-exam-btn" class="btn btn-accent">Start Certificate Exam</button>
+            <button type="button" id="view-existing-cert-btn" class="btn btn-secondary hidden">View My Certificate</button>
+          </div>
+        </div>
+
+        <!-- Active Exam Arena -->
+        <div id="exam-active-panel" class="hidden">
+          <div class="arena-topbar">
+            <div class="arena-heading-group">
+              <span class="stage-pill badge-gold">Certificate</span>
+              <h2>TypeMaster Certificate Exam</h2>
+            </div>
+            <div class="exam-no-pause">Timer active &bull; Pausing disabled</div>
+          </div>
+
+          <div class="live-metrics">
+            <div class="metric-pill metric-timer">
+              <span class="metric-label">Time Left</span>
+              <strong id="exam-timer" class="metric-val">10:00</strong>
+            </div>
+            <div class="metric-pill">
+              <span class="metric-label">Net WPM</span>
+              <strong id="exam-wpm" class="metric-val">0</strong>
+            </div>
+            <div class="metric-pill">
+              <span class="metric-label">Accuracy</span>
+              <strong id="exam-accuracy" class="metric-val">100%</strong>
+            </div>
+            <div class="metric-pill">
+              <span class="metric-label">Progress</span>
+              <strong id="exam-progress" class="metric-val">0%</strong>
+            </div>
+            <div class="metric-pill">
+              <span class="metric-label">Errors</span>
+              <strong id="exam-errors" class="metric-val error-val">0</strong>
+            </div>
+          </div>
+
+          <div id="exam-typing-box" class="typing-box typing-box-code" tabindex="0" role="application" aria-label="Certificate Exam Typing Area">
+            <div id="exam-focus-overlay" class="focus-overlay hidden">Click here to focus and continue exam</div>
+            <div id="exam-text-display" class="typing-text"></div>
+            <textarea id="exam-hidden-input" class="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Certificate exam typing input"></textarea>
+          </div>
+        </div>
+
+        <!-- Exam Result & Certificate Section -->
+        <div id="exam-result-panel" class="hidden">
+          <div id="exam-result-card" class="card exam-result-card">
+            <h2 id="exam-result-title">Exam Result</h2>
+            <p id="exam-result-subtitle" class="subtitle"></p>
+            <div class="result-stats-grid">
+              <div class="rule-box">
+                <span class="rule-label">Net WPM</span>
+                <strong id="res-net-wpm">0</strong>
+              </div>
+              <div class="rule-box">
+                <span class="rule-label">Gross WPM</span>
+                <strong id="res-gross-wpm">0</strong>
+              </div>
+              <div class="rule-box">
+                <span class="rule-label">Accuracy</span>
+                <strong id="res-accuracy">0%</strong>
+              </div>
+              <div class="rule-box">
+                <span class="rule-label">Errors</span>
+                <strong id="res-errors">0</strong>
+              </div>
+              <div class="rule-box">
+                <span class="rule-label">Characters</span>
+                <strong id="res-chars">0</strong>
+              </div>
+            </div>
+            <div id="exam-result-actions" class="exam-result-actions">
+              <button type="button" id="retake-exam-btn" class="btn btn-primary">Retake Exam</button>
+              <button type="button" class="btn btn-secondary" data-jump="path">Back to 50-Day Path</button>
+            </div>
+          </div>
+
+          <!-- Certificate Studio (Shown when Passed) -->
+          <div id="certificate-studio" class="card certificate-studio hidden">
+            <div class="cert-studio-header">
+              <div>
+                <h3>Official TypeMaster Certificate</h3>
+                <p id="cert-tier-summary" class="muted"></p>
+              </div>
+              <div id="guest-cert-name-box" class="guest-cert-name-box hidden">
+                <label for="guest-cert-name-input">Candidate Name</label>
+                <div class="inline-input-group">
+                  <input type="text" id="guest-cert-name-input" placeholder="Enter your full name" maxlength="60" />
+                  <button type="button" id="regenerate-cert-btn" class="btn btn-secondary btn-sm">Update Certificate</button>
+                </div>
+                <p id="cert-name-error" class="form-error hidden" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="certificate-preview-wrap">
+              <canvas id="certificate-canvas" width="1200" height="850" aria-label="TypeMaster Certificate of Achievement"></canvas>
+            </div>
+
+            <div class="certificate-actions">
+              <button type="button" id="download-cert-btn" class="btn btn-accent">Download Certificate (PNG)</button>
+              <button type="button" id="print-cert-btn" class="btn btn-secondary">Print / Save as PDF</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 5: PROFILE & STATISTICS
+           ===================================================== -->
+      <section id="view-profile" class="app-view hidden" aria-labelledby="profile-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="profile-heading">Profile &amp; Statistics</h2>
+            <p class="muted">Complete performance overview across your 50-Day Path, Practice Arena, and Certification Exam.</p>
+          </div>
+          <button type="button" id="profile-save-progress-btn" class="btn btn-accent hidden">Save Progress (Create Account)</button>
+        </div>
+
+        <div class="profile-grid">
+          <div class="stat-card"><span class="stat-label">Name</span><strong id="prof-name" class="stat-value-sm">-</strong></div>
+          <div class="stat-card"><span class="stat-label">Username</span><strong id="prof-username" class="stat-value-sm">-</strong></div>
+          <div class="stat-card"><span class="stat-label">Overall Progress</span><strong id="prof-progress" class="stat-value-sm">0%</strong></div>
+          <div class="stat-card"><span class="stat-label">Levels Completed</span><strong id="prof-levels" class="stat-value-sm">0 / 50</strong></div>
+          <div class="stat-card"><span class="stat-label">Average WPM</span><strong id="prof-avg-wpm" class="stat-value-sm">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Best WPM</span><strong id="prof-best-wpm" class="stat-value-sm">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Average Accuracy</span><strong id="prof-avg-acc" class="stat-value-sm">0%</strong></div>
+          <div class="stat-card"><span class="stat-label">Best Accuracy</span><strong id="prof-best-acc" class="stat-value-sm">0%</strong></div>
+          <div class="stat-card"><span class="stat-label">Total Practice Sessions</span><strong id="prof-practice-sessions" class="stat-value-sm">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Certificate Exam</span><strong id="prof-exam-status" class="stat-value-sm">Locked</strong></div>
+          <div class="stat-card"><span class="stat-label">Certificate Status</span><strong id="prof-cert-status" class="stat-value-sm">Not Earned</strong></div>
+        </div>
+
+        <div id="profile-cert-callout" class="card hidden" style="margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+          <div>
+            <h3>Certificate Earned</h3>
+            <p id="profile-cert-id-text" class="muted"></p>
+          </div>
+          <button type="button" id="profile-view-cert-btn" class="btn btn-accent">View &amp; Download Certificate</button>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 6: ADMIN ANALYTICS DASHBOARD
+           ===================================================== -->
+      <section id="view-admin" class="app-view hidden" aria-labelledby="admin-heading">
+        <div class="admin-topbar">
+          <div>
+            <div class="admin-title-row">
+              <h2 id="admin-heading">Admin Analytics Dashboard</h2>
+              <span id="admin-source-badge" class="stage-pill">Local Browser Storage</span>
+            </div>
+            <p class="muted">Track registered users, login activity, guest sessions, and issued certificates.</p>
+          </div>
+          <div class="journey-actions">
+            <button type="button" id="admin-refresh-btn" class="btn btn-secondary btn-sm">Refresh</button>
+            <button type="button" id="admin-export-csv-btn" class="btn btn-secondary btn-sm">Export CSV</button>
+            <button type="button" id="admin-toggle-cloud-btn" class="btn btn-primary btn-sm">Cloud Sync Setup</button>
+            <button type="button" id="admin-exit-btn" class="btn btn-ghost btn-sm">Exit Admin</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Cloud Sync Setup (Supabase REST for GitHub Pages) -->
+        <div id="admin-cloud-panel" class="card admin-cloud-panel hidden">
+          <div class="admin-cloud-header">
+            <div>
+              <h3>Cross-Device Cloud Tracking (Supabase — Free Tier)</h3>
+              <p class="muted">Connect a free Supabase project so logins and certificates from <strong>every visitor&apos;s device</strong> on GitHub Pages appear here automatically. For permanent deployment, also paste your URL &amp; Anon Key into <code>CLOUD_CONFIG</code> in <code>app.js</code>.</p>
+            </div>
+            <button type="button" id="admin-copy-sql-btn" class="btn btn-secondary btn-sm">Copy Supabase SQL</button>
+          </div>
+          <div class="admin-cloud-form">
+            <div class="control-group">
+              <label for="cloud-supabase-url">Supabase Project URL</label>
+              <input type="url" id="cloud-supabase-url" placeholder="https://your-project.supabase.co" />
+            </div>
+            <div class="control-group">
+              <label for="cloud-supabase-key">Supabase Anon Public Key</label>
+              <input type="text" id="cloud-supabase-key" placeholder="eyJhbGciOi..." />
+            </div>
+            <div class="admin-cloud-actions">
+              <button type="button" id="admin-save-cloud-btn" class="btn btn-primary btn-sm">Save &amp; Sync</button>
+              <button type="button" id="admin-clear-cloud-btn" class="btn btn-ghost btn-sm">Disconnect</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin KPI Cards -->
+        <div class="quick-stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Registered Users</span>
+            <strong id="adm-total-users" class="stat-value">0</strong>
+            <span class="stat-hint">Saved accounts</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Logins</span>
+            <strong id="adm-total-logins" class="stat-value">0</strong>
+            <span class="stat-hint">Sign-in events</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Guest Sessions</span>
+            <strong id="adm-guest-sessions" class="stat-value">0</strong>
+            <span class="stat-hint">Temporary trials</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Certificates Issued</span>
+            <strong id="adm-total-certs" class="stat-value">0</strong>
+            <span class="stat-hint">Exam passed</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Avg Cert Net WPM</span>
+            <strong id="adm-avg-wpm" class="stat-value">0</strong>
+            <span class="stat-hint">Across certified typists</span>
+          </div>
+        </div>
+
+        <!-- Users & Certificates Table -->
+        <div class="card admin-table-card">
+          <div class="admin-table-toolbar">
+            <h3>Users &amp; Certificates</h3>
+            <div class="admin-filters">
+              <input type="search" id="adm-search-input" placeholder="Search name, username, or Cert ID..." aria-label="Search users and certificates" />
+              <select id="adm-filter-select" aria-label="Filter users">
+                <option value="all">All Users</option>
+                <option value="certified">Certified Only</option>
+                <option value="active">Active (Day 2+)</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Username</th>
+                  <th>Progress</th>
+                  <th>Unlocked</th>
+                  <th>Practice</th>
+                  <th>Certificate</th>
+                  <th>Cert ID</th>
+                  <th>Score</th>
+                  <th>Last Active</th>
+                </tr>
+              </thead>
+              <tbody id="adm-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Login & Certificate Activity Log -->
+        <div class="card admin-activity-card">
+          <h3>Recent Login &amp; Certificate Activity</h3>
+          <ul id="adm-activity-list" class="admin-activity-list"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Admin Passcode Modal -->
+  <div id="admin-passcode-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-pass-title">
+    <div class="modal-card card">
+      <div class="modal-badge" aria-hidden="true">🛡️</div>
+      <h3 id="admin-pass-title">Admin Dashboard Access</h3>
+      <p class="muted">Enter the administrator passcode to view user logins and issued certificates.</p>
+      <form id="admin-passcode-form" class="auth-form" style="margin-top: 16px; text-align: left;" novalidate>
+        <div class="form-group">
+          <label for="admin-passcode-input">Admin Passcode</label>
+          <input type="password" id="admin-passcode-input" placeholder="Enter admin passcode" required />
+        </div>
+        <p id="admin-passcode-error" class="form-error hidden" role="alert"></p>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Unlock Dashboard</button>
+          <button type="button" id="admin-passcode-cancel-btn" class="btn btn-ghost">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       COMPLETION MODALS (Level Complete & Practice Complete)
+       ========================================================= -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card card">
+      <div id="modal-badge" class="modal-badge" aria-hidden="true">★</div>
+      <h3 id="modal-title">Level Complete!</h3>
+      <p id="modal-subtitle" class="muted"></p>
+
+      <div id="modal-stars" class="modal-stars" aria-label="Star rating"></div>
+
+      <div id="modal-stats" class="modal-stats-grid"></div>
+
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Print-Only Certificate Container -->
+  <div id="print-certificate-container" class="print-only" aria-hidden="true">
+    <img id="print-certificate-img" alt="TypeMaster Certificate of Achievement" />
+  </div>
+
+  <!-- Three.js CDN (used exclusively on the Landing/Login screen) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <!-- Application Scripts -->
+  <script src="levels.js"></script>
+  <script src="login3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
